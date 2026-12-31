@@ -50,7 +50,7 @@ lemma complexification_exp (A : Matrix (Fin n) (Fin n) ℝ) :
     intro j
     exact Complex.continuous_ofReal.comp
       ((continuous_apply j).comp (continuous_apply i))
-  simpa [φ] using NormedSpace.map_exp φ hφ A
+  simpa [φ] using! NormedSpace.map_exp φ hφ A
 
 section FinitePolynomial
 

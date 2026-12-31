@@ -85,7 +85,7 @@ private theorem exists_cutoff_forward_segment
   let L : ℝ≥0 := ⟨C, hC0⟩
   obtain ⟨φ, hφ0, hφg⟩ :=
     exists_forward_segment_of_lipschitz_bounded g K L hg_lip
-      (fun x ↦ by simpa [L] using hC x) hT x₀
+      (fun x ↦ by simpa [L] using! hC x) hT x₀
   refine ⟨φ, hφ0, hφg.continuousOn, ?_⟩
   intro t ht hball
   have hb_one : b (φ t) = 1 := by
@@ -123,7 +123,7 @@ private theorem exponential_lower_bound_on_forward_segment
         (Real.exp (-(2 * α) * t) * (-(2 * α))) t := by
       simpa only [id, mul_one] using
         ((hasDerivAt_id t).const_mul (-(2 * α))).exp
-    simpa [W, W', Function.comp_def] using hexp.mul hVφ
+    simpa [W, W', Function.comp_def] using! hexp.mul hVφ
   have hWderiv_nonneg : ∀ t ∈ Ioo (0 : ℝ) T, 0 ≤ W' t := by
     intro t ht
     have hg := hgrowth t (Ioo_subset_Icc_self ht)

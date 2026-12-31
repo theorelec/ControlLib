@@ -29,6 +29,18 @@ variable {n : ℕ}
 
 local notation "ℝⁿ" => EuclideanSpace ℝ (Fin n)
 
+-- Compatibility (Lean 4.34.1 / pinned Mathlib): the Frobenius uniformity agrees with the
+-- product uniformity only at default transparency, so expose the two derived instances
+-- that instance resolution can no longer assemble on its own.
+noncomputable local instance frobeniusENormedAddMonoid :
+    ENormedAddMonoid (Matrix (Fin n) (Fin n) ℝ) :=
+  (NormedAddCommGroup.toENormedAddCommMonoid :
+    ENormedAddCommMonoid (Matrix (Fin n) (Fin n) ℝ)).toENormedAddMonoid
+
+noncomputable local instance frobeniusOpNormedRing :
+    NormedRing (Matrix (Fin n) (Fin n) ℝ →L[ℝ] Matrix (Fin n) (Fin n) ℝ) :=
+  ContinuousLinearMap.toNormedRing
+
 /-- `P` solves the continuous-time Lyapunov equation for `A` and `Q` when
 `P A + Aᵀ P = -Q`.
 
@@ -92,7 +104,7 @@ private lemma hasDerivAt_lyapunovKernel_operator
       (lyapunovKernel A (X * A + Aᵀ * X) t) t := by
   have hleft := (hasDerivAt_exp_smul_const Aᵀ t).mul_const X
   have hright := hasDerivAt_exp_smul_const' A t
-  simpa only [lyapunovKernel, mul_add, add_mul, mul_assoc, add_comm] using hleft.mul hright
+  simpa only [lyapunovKernel, mul_add, add_mul, mul_assoc, add_comm] using! hleft.mul hright
 
 private lemma hasDerivAt_lyapunovKernel
     (A Q : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) :
@@ -100,7 +112,7 @@ private lemma hasDerivAt_lyapunovKernel
       (Aᵀ * lyapunovKernel A Q t + lyapunovKernel A Q t * A) t := by
   have hleft := (hasDerivAt_exp_smul_const' Aᵀ t).mul_const Q
   have hright := hasDerivAt_exp_smul_const A t
-  simpa only [lyapunovKernel, mul_assoc] using hleft.mul hright
+  simpa only [lyapunovKernel, mul_assoc] using! hleft.mul hright
 
 private lemma continuous_lyapunovKernel
     (A Q : Matrix (Fin n) (Fin n) ℝ) : Continuous (lyapunovKernel A Q) := by
@@ -135,7 +147,7 @@ private lemma finiteLyapunovIntegral_lyapunovOperator
     finiteLyapunovIntegral A Q m * A + Aᵀ * finiteLyapunovIntegral A Q m =
         L (finiteLyapunovIntegral A Q m) := rfl
     _ = ∫ t in (0 : ℝ)..(m : ℝ), L (lyapunovKernel A Q t) := by
-      simpa only [finiteLyapunovIntegral] using hmap.symm
+      simpa only [finiteLyapunovIntegral] using! hmap.symm
     _ = finiteLyapunovIntegral A (Q * A + Aᵀ * Q) m := by
       apply intervalIntegral.integral_congr
       intro t _
@@ -167,7 +179,7 @@ private lemma tendsto_conjugationOperator_pow_apply_zero
   have hpows := tendsto_pow_atTop_nhds_zero_of_norm_lt_one
     (show ‖T‖ < 1 from conjugationOperator_norm_lt_one C hC)
   have happ := ev.continuous.continuousAt.tendsto.comp hpows
-  simpa [ev, Function.comp_def] using happ
+  exact happ
 
 private lemma eq_zero_of_conjugationOperator_fixed
     (C X : Matrix (Fin n) (Fin n) ℝ) (hC : ‖C‖ < 1)
@@ -212,7 +224,7 @@ private lemma finiteLyapunovIntegral_posDef
       finiteLyapunovIntegral A Q m i j =
         ∫ t in (0 : ℝ)..(m : ℝ), lyapunovKernel A Q t i j := by
     have h := (entryCLM i j).intervalIntegral_comp_comm hint
-    simpa [entryCLM, Function.comp_def, finiteLyapunovIntegral] using h.symm
+    simpa [entryCLM, Function.comp_def, finiteLyapunovIntegral] using! h.symm
   have hkernelHermitian (t : ℝ) : (lyapunovKernel A Q t).IsHermitian := by
     let B := NormedSpace.exp (t • A)
     have hleft : NormedSpace.exp (t • Aᵀ) = Bᴴ := by
@@ -237,7 +249,7 @@ private lemma finiteLyapunovIntegral_posDef
           ∫ t in (0 : ℝ)..(m : ℝ),
             dotProduct (star x) (lyapunovKernel A Q t *ᵥ x) := by
       have h := (quadraticEvalCLM x).intervalIntegral_comp_comm hint
-      simpa [quadraticEvalCLM, Function.comp_def, finiteLyapunovIntegral] using h.symm
+      simpa [quadraticEvalCLM, Function.comp_def, finiteLyapunovIntegral] using! h.symm
     have hquadraticPos (t : ℝ) :
         0 < dotProduct (star x) (lyapunovKernel A Q t *ᵥ x) := by
       let B := NormedSpace.exp (t • A)
@@ -270,6 +282,7 @@ private lemma posDef_conjugationOperator
   have hconj : conjugationOperator C X = Cᴴ * X * C := by
     ext i j
     simp [conjugationOperator]
+    rfl
   rw [hconj]
   apply Matrix.PosDef.of_dotProduct_mulVec_pos
   · exact Matrix.isHermitian_conjTranspose_mul_mul C hX.isHermitian
@@ -289,9 +302,20 @@ private lemma summable_conjugationOperator_pow_apply
       (Matrix (Fin n) (Fin n) ℝ →L[ℝ] Matrix (Fin n) (Fin n) ℝ) →L[ℝ]
         Matrix (Fin n) (Fin n) ℝ :=
     (ContinuousLinearMap.apply ℝ (Matrix (Fin n) (Fin n) ℝ)) X
-  have hs := (summable_geometric_of_norm_lt_one
-    (conjugationOperator_norm_lt_one C hC)).map ev ev.continuous
-  simpa [ev, Function.comp_def] using hs
+  -- Compatibility: bound the iterates directly instead of summing the operator series,
+  -- whose completeness instance is not assembled at the pinned Mathlib.
+  have hT := conjugationOperator_norm_lt_one C hC
+  have hbound (k : ℕ) :
+      ‖((conjugationOperator C) ^ k) X‖ ≤ ‖conjugationOperator C‖ ^ k * ‖X‖ := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [pow_succ', ContinuousLinearMap.mul_apply, pow_succ, mul_comm _ ‖conjugationOperator C‖,
+        mul_assoc]
+      exact (ContinuousLinearMap.le_opNorm _ _).trans
+        (mul_le_mul_of_nonneg_left ih (norm_nonneg _))
+  exact Summable.of_norm_bounded
+    ((summable_geometric_of_lt_one (norm_nonneg _) hT).mul_right ‖X‖) hbound
 
 private lemma lyapunovOperator_conjugationOperator
     (A C X : Matrix (Fin n) (Fin n) ℝ) (hAC : Commute A C) :
@@ -338,7 +362,7 @@ private lemma tsum_conjugationOperator_pow_apply_posDef
   have hentry (i j : Fin n) :
       (∑' k : ℕ, term k) i j = ∑' k : ℕ, term k i j := by
     have h := (entryCLM i j).map_tsum hs
-    simpa [entryCLM, Function.comp_def] using h
+    simpa [entryCLM, Function.comp_def] using! h
   apply Matrix.PosDef.of_dotProduct_mulVec_pos
   · rw [Matrix.IsHermitian]
     ext i j

@@ -164,7 +164,7 @@ private theorem locallyExponentiallyStable_of_continuousLyapunovEquation
       have hWderiv : HasDerivAt (fun q : ℝ ↦ Real.exp (k * q) * V (φ q))
           (Real.exp (k * s) *
             (k * V (φ s) + fderiv ℝ V (φ s) (f (φ s)))) s := by
-        convert (((hasDerivAt_id s).const_mul k).exp.mul hVcurve) using 1
+        convert! (((hasDerivAt_id s).const_mul k).exp.mul hVcurve) using 1
         simp only [id_eq, Function.comp_apply]
         ring
       rw [hWderiv.deriv]

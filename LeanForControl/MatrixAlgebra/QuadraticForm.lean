@@ -3,6 +3,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Data.Real.StarOrdered
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.LinearAlgebra.QuadraticForm.Basic
 import Mathlib.Topology.Order.Compact
 import Architect
@@ -70,7 +71,8 @@ instead of reproving it.
 Reference: `Matrix.toQuadraticMap'` and `LinearMap.BilinMap.toQuadraticMap`. -/
 lemma quadraticForm_eq_toQuadraticMap' (P : Matrix (Fin n) (Fin n) ℝ) (x : ℝⁿ) :
     quadraticForm P x = P.toQuadraticMap' (WithLp.ofLp x) := by
-  rw [quadraticForm, Matrix.toQuadraticMap', LinearMap.BilinMap.toQuadraticMap_apply,
+  rw [quadraticForm, Matrix.toQuadraticMap', Matrix.toQuadraticForm',
+    LinearMap.BilinMap.toQuadraticMap_apply,
     Matrix.toLinearMap₂'_apply']
   simp only [Matrix.ofLp_toEuclideanCLM, PiLp.inner_apply, dotProduct]
   exact Finset.sum_congr rfl (fun i _ => mul_comm _ _)
@@ -117,7 +119,8 @@ Reference: linearity of `Matrix.toQuadraticMap'` (via `Matrix.toLinearMap₂'`).
 lemma quadraticForm_matrix_add
     (P Q : Matrix (Fin n) (Fin n) ℝ) (x : ℝⁿ) :
     quadraticForm (P + Q) x = quadraticForm P x + quadraticForm Q x := by
-  simp only [quadraticForm_eq_toQuadraticMap', Matrix.toQuadraticMap', map_add]
+  simp only [quadraticForm_eq_toQuadraticMap', Matrix.toQuadraticMap', Matrix.toQuadraticForm',
+    map_add]
   rfl
 
 /-- A matrix quadratic form is homogeneous in its representing matrix.
@@ -126,7 +129,8 @@ Reference: linearity of `Matrix.toQuadraticMap'` (via `Matrix.toLinearMap₂'`).
 lemma quadraticForm_matrix_smul
     (c : ℝ) (P : Matrix (Fin n) (Fin n) ℝ) (x : ℝⁿ) :
     quadraticForm (c • P) x = c * quadraticForm P x := by
-  simp only [quadraticForm_eq_toQuadraticMap', Matrix.toQuadraticMap', map_smul]
+  simp only [quadraticForm_eq_toQuadraticMap', Matrix.toQuadraticMap', Matrix.toQuadraticForm',
+    map_smul]
   rfl
 
 /-- In positive dimension, a positive-definite matrix quadratic form uniformly dominates

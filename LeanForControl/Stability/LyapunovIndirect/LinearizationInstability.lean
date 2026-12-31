@@ -45,7 +45,7 @@ private lemma hasDerivAt_realEigenmode
     rw [hasDerivAt_pi]
     intro i
     have hcoe : HasDerivAt (fun s : ℝ => (s : ℂ)) 1 t := by
-      simpa using Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_id t)
+      simpa using! Complex.ofRealCLM.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_id t)
     have hlin : HasDerivAt (fun s : ℝ => μ * (s : ℂ)) μ t := by
       simpa using hcoe.const_mul μ
     have hexp : HasDerivAt (fun s : ℝ => Complex.exp (μ * (s : ℂ)))
@@ -56,8 +56,8 @@ private lemma hasDerivAt_realEigenmode
         (q * (Complex.exp (μ * (t : ℂ)) * μ) * v i) t :=
       (hexp.const_mul q).mul_const (v i)
     have hre := Complex.reCLM.hasFDerivAt.comp_hasDerivAt t hcomplex
-    simpa [Complex.reCLM_apply, mul_assoc] using hre
-  simpa [realEigenmode] using
+    simpa [Complex.reCLM_apply, mul_assoc] using! hre
+  simpa [realEigenmode] using!
     (PiLp.hasFDerivAt_toLp 2
       (fun i => (q * Complex.exp (μ * (t : ℂ)) * v i).re)).comp_hasDerivAt t hraw
 

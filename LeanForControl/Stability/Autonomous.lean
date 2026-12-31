@@ -126,7 +126,7 @@ lemma antitoneOn_V_add_linear
     AntitoneOn (fun t => V (φ t) + c * t) s := by
   have hd : ∀ t ∈ interior s, HasDerivAt (fun u => V (φ u) + c * u)
       (fderiv ℝ V (φ t) (f (φ t)) + c) t := fun t ht => by
-    simpa using (hasDerivAt_V_comp_integralCurveOn hV_diff hφ
+    simpa [Function.comp_def, Pi.add_apply] using! (hasDerivAt_V_comp_integralCurveOn hV_diff hφ
       (mem_interior_iff_mem_nhds.mp ht)).add ((hasDerivAt_id t).const_mul c)
   apply antitoneOn_of_deriv_nonpos hs
   · exact (hV_cont.comp_continuousOn hφ.continuousOn).add

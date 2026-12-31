@@ -57,7 +57,7 @@ lemma spectralRadius_exp_complexification_lt_one
   · letI : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp (Nat.pos_of_ne_zero hn)
     apply spectrum.spectralRadius_lt_of_forall_lt
     intro z hz
-    simpa only [ENNReal.coe_lt_coe] using
+    simpa only [ENNReal.coe_lt_coe, ← NNReal.coe_lt_one, coe_nnnorm] using
       norm_lt_one_of_mem_spectrum_exp_complexification hA hz
 
 /-- A real Hurwitz matrix has a positive integer-time exponential block with Frobenius norm

@@ -143,10 +143,10 @@ lemma bilinear_eq_zero_on_genEigenspaces
       let Ny := (T - ν • (1 : Module.End ℂ V)) y
       have hxN : Nx ∈ T.genEigenspace ξ k := by
         rw [Module.End.mem_genEigenspace_nat] at hx ⊢
-        simpa only [Nx, pow_succ, Module.End.mul_apply] using hx
+        simpa only [Nx, LinearMap.mem_ker, pow_succ, Module.End.mul_apply] using hx
       have hyN : Ny ∈ T.genEigenspace ν l := by
         rw [Module.End.mem_genEigenspace_nat] at hy ⊢
-        simpa only [Ny, pow_succ, Module.End.mul_apply] using hy
+        simpa only [Ny, LinearMap.mem_ker, pow_succ, Module.End.mul_apply] using hy
       have hNx : B Nx y = 0 := by
         apply ih (k + (l + 1)) (by omega) k (l + 1) rfl Nx y hxN hy
       have hNy : B x Ny = 0 := by
@@ -291,7 +291,7 @@ private lemma exp_mulVec_of_mulVec_eq_smul
   have he_cont : Continuous e := by
     exact LinearMap.continuous_of_finiteDimensional e.toAlgEquiv.toLinearMap
   have hmap : e (NormedSpace.exp A) = NormedSpace.exp T := by
-    simpa [T] using NormedSpace.map_exp e he_cont A
+    simpa [T] using! NormedSpace.map_exp e he_cont A
   apply WithLp.toLp_injective 2
   rw [← Matrix.toEuclideanCLM_toLp (NormedSpace.exp A) v]
   change (e (NormedSpace.exp A)) (WithLp.toLp 2 v) = _
@@ -314,7 +314,7 @@ lemma exists_eigenpair_of_mem_spectrum_exp
     rw [Module.End.hasEigenvalue_iff_mem_spectrum, Matrix.spectrum_toLin']
     exact hz
   let W : Submodule ℂ (Fin n → ℂ) := Module.End.eigenspace (NormedSpace.exp A).toLin' z
-  have hW : W ≠ ⊥ := by simpa [W] using hz'
+  have hW : W ≠ ⊥ := by simpa only [W] using Module.End.hasEigenvalue_iff.mp hz'
   letI : Nontrivial W := Submodule.nontrivial_iff_ne_bot.mpr hW
   have hcommMatrix : Commute (NormedSpace.exp A) A := (Commute.refl A).exp_left
   have hcomm : Commute (NormedSpace.exp A).toLin' A.toLin' :=

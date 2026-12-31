@@ -5,6 +5,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.ODE.Basic
 import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.ODE.PicardLindelof
+import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.ODE.Transform
 import Mathlib.Order.Interval.Set.UnorderedInterval
 import LeanForControl.ODEs.GronwallBellman
@@ -188,7 +189,7 @@ theorem continuous_dependence_ODE
         intervalIntegral.norm_integral_le_of_norm_le_mul hτ.1
           (hfuv_int.mono_set hsub)
           (huv_int.mono_set hsub)
-          (fun s hs => by simpa [dist_eq_norm] using
+          (fun s hs => by simpa [dist_eq_norm] using!
             (hLip' s (Icc_subset_Icc_right hτ.2 hs)).dist_le_mul (u s) (v s))
       have h_tri1 := norm_sub_le ((u0 - v0) + ∫ s in a..τ, F s (u s) - F s (v s))
                                   (∫ s in a..τ, G s (v s))
@@ -203,8 +204,9 @@ theorem continuous_dependence_ODE
       have h_int_eq : ∫ s in a..τ, L * (‖u s - v s‖ + μ / L) = (L * ∫ s in a..τ, ‖u s - v s‖)
         + μ * (τ - a) := by
         simp_rw [mul_add, mul_div_cancel₀ _ hL.ne']
-        rw [intervalIntegral.integral_add (hv_sub2.const_mul L) intervalIntegrable_const]
+        erw [intervalIntegral.integral_add (hv_sub2.const_mul L) intervalIntegrable_const]
         rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_eq]
+        simp only [Pi.sub_apply]
         ring
       linarith [hineq_base τ hτ]
     -- ── 4. Apply Gronwall-Bellman ─────────────────────────────────────────────
@@ -258,7 +260,6 @@ theorem continuous_dependence_ODE
     rw [uIcc_of_ge hle] at ht
     have ht' : t₀ + t₁ - t ∈ Icc t₁ t₀ := by constructor <;> linarith [ht.1, ht.2]
     have hbt := hb (t₀ + t₁ - t) ht'
-    dsimp only at hbt
     have heq : t₀ + t₁ - (t₀ + t₁ - t) = t := by ring
     rw [heq] at hbt
     have harith : t₀ + t₁ - t - t₁ = t₀ - t := by ring

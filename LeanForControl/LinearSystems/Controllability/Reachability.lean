@@ -128,7 +128,7 @@ theorem reachableSubspace_eq_top_iff_isControllable
   rw [isControllable_iff_controllabilityMatrix_rank_eq]
   unfold reachableSubspace
   rw [LinearMap.range_eq_top]
-  simpa using
+  simpa using!
     (MatrixAlgebra.mulVec_range_top_iff_rank_eq_card_rows
       (controllabilityMatrix A B))
 
